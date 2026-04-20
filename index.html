@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Olivetti Lens - Scanner</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; font-family: -apple-system, sans-serif; }
+        
+        /* FOTOCAMERA */
+        video { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            object-fit: cover; z-index: 1;
+            filter: saturate(0.8) hue-rotate(150deg) brightness(1.1);
+        }
+
+        /* PANNELLO UI - Abbassato e compatto */
+        .panel { 
+            position: absolute; bottom: 30px; left: 20px; right: 20px; z-index: 10; 
+            background: rgba(15, 15, 15, 0.8); padding: 20px; border-radius: 28px; 
+            color: white; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        /* SEMICERCHIO (GAUGE) */
+        .gauge-container {
+            position: relative; width: 120px; height: 60px; margin: 0 auto 15px auto;
+            overflow: hidden;
+        }
+        .gauge-bg {
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 8px solid rgba(255,255,255,0.1); box-sizing: border-box;
+        }
+        .gauge-fill {
+            position: absolute; top: 0; left: 0; width: 120px; height: 120px;
+            border-radius: 50%; border: 8px solid transparent;
+            border-top-color: #E30613; border-left-color: #E30613;
+            box-sizing: border-box; transform: rotate(-45deg);
+            transition: transform 3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #status { font-size: 12px; font-weight: 700; color: #00ffcc; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 1px; }
+        
+        .metric { text-align: left; margin-bottom: 10px; }
+        .label { font-size: 8px; font-weight: 800; color: #888; text-transform: uppercase; margin-bottom: 4px; display: block; }
+        .bar-bg { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; width: 0%; transition: width 3s ease; }
+
+        button { 
+            width: 100%; padding: 15px; border-radius: 12px; border: none; 
+            background: #0052A3; color: white; font-weight: bold; font-size: 13px; margin-top: 10px;
+        }
+
+        #result-text { 
+            display: none; color: #ff3b30; font-size: 11px; margin-top: 12px; 
+            font-weight: 500; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <video id="v" autoplay playsinline muted></video>
+
+    <div class="panel">
+        <div class="gauge-container">
+            <div class="gauge-bg"></div>
+            <div id="gauge" class="gauge-fill"></div>
+        </div>
+
+        <div id="status">Analisi Ottica Olivetti</div>
+        
+        <div class="metric">
+            <span class="label">Conformità Etica</span>
+            <div class="bar-bg"><div id="b1" class="bar-fill" style="background:#E30613;"></div></div>
+        </div>
+        
+        <div class="metric">
+            <span class="label">Qualità Luce Naturale</span>
+            <div class="bar-bg"><div id="b3" class="bar-fill" style="background:#00ffcc;"></div></div>
+        </div>
+
+        <button id="btn" onclick="run()">AVVIA SCANSIONE</button>
+        <div id="result-text">NON CONFORME: Parametri di benessere insufficienti.</div>
+    </div>
+
+    <script>
+        const v = document.getElementById('v');
+        
+        async function start() {
+            const c = { video: { facingMode: { exact: "environment" } }, audio: false };
+            try {
+                const s = await navigator.mediaDevices.getUserMedia(c);
+                v.srcObject = s;
+            } catch (e) {
+                navigator.mediaDevices.getUserMedia({video: true}).then(s => v.srcObject = s);
+            }
+        }
+
+        function run() {
+            const btn = document.getElementById('btn');
+            btn.style.display = "none";
+            
+            // Animazione semicerchio (ruota per indicare il livello basso)
+            document.getElementById('gauge').style.transform = "rotate(20deg)";
+            
+            setTimeout(() => {
+                document.getElementById('b1').style.width = "15%";
+                document.getElementById('b3').style.width = "10%";
+                
+                setTimeout(() => {
+                    document.getElementById('status').innerText = "RISULTATO: AMBIENTE BOCCIATO";
+                    document.getElementById('status').style.color = "#ff3b30";
+                    document.getElementById('result-text').style.display = "block";
+                }, 3000);
+            }, 200);
+        }
+
+        window.onload = start;
+    </script>
+</body>
+</html>
